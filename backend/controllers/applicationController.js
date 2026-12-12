@@ -1,5 +1,6 @@
 const Application = require('../models/Application');
 const Job = require('../models/Job');
+const path = require('path');
 
 const applyToJob = async (req, res) => {
   try {
@@ -17,6 +18,31 @@ const applyToJob = async (req, res) => {
     if (existingApplication) {
       return res.status(400).json({ message: 'You already applied to this job' });
     }
+
+    const getResume = async (req, res) => {
+  try {
+    const application = await Application.findById(req.params.id).populate('job');
+    if (!application) return res.status(404).json({ message: 'Application not found' });
+
+    const userId = req.user._id.toString();
+    const isOwner = application.candidate.toString() === userId;
+    const isPoster = application.job?.postedBy.toString() === userId;
+
+    if (!isOwner && !isPoster) {
+      return res.status(403).json({ message: 'Not authorized' });
+    }
+
+    const filePath = path.join(__dirname, '..', application.resumeUrl);
+    res.download(filePath, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).json({ message: 'Resume file not found' });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not fetch resume' });
+  }
+};
 
     const resumeUrl = `/uploads/resumes/${req.file.filename}`;
 
@@ -72,5 +98,29 @@ const updateApplicationStatus = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+const getResume = async (req, res) => {
+  try {
+    const application = await Application.findById(req.params.id).populate('job');
+    if (!application) return res.status(404).json({ message: 'Application not found' });
 
-module.exports = { applyToJob, getMyApplications, getApplicationsForJob, updateApplicationStatus };
+    const userId = req.user._id.toString();
+    const isOwner = application.candidate.toString() === userId;
+    const isPoster = application.job?.postedBy.toString() === userId;
+
+    if (!isOwner && !isPoster) {
+      return res.status(403).json({ message: 'Not authorized' });
+    }
+
+    const filePath = path.join(__dirname, '..', application.resumeUrl);
+    res.download(filePath, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).json({ message: 'Resume file not found' });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not fetch resume' });
+  }
+};
+
+module.exports = { applyToJob, getMyApplications, getApplicationsForJob, updateApplicationStatus , getResume };

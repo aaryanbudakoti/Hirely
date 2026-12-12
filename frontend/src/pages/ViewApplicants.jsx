@@ -30,6 +30,20 @@ function ViewApplicants() {
       console.error('Failed to update status:', error);
     }
   };
+  const downloadResume = async (app) => {
+  try {
+    const res = await api.get(`/applications/${app._id}/resume`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = app.resumeUrl.split('/').pop();
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Failed to download resume:', error);
+    alert('Could not download the resume');
+  }
+};
 
   const statusBadge = {
     pending: 'badge-warning',
@@ -89,13 +103,9 @@ function ViewApplicants() {
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
   
-   <a href={`http://localhost:5000${app.resumeUrl}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="btn btn-outline btn-sm"
-  >
-    View resume
-  </a>
+   <button onClick={() => downloadResume(app)} className="btn btn-outline btn-sm">
+  Download resume
+</button>
 
             {app.status === 'pending' || app.status === 'reviewed' ? (
               <>
