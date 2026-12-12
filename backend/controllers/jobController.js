@@ -1,8 +1,15 @@
 const Job = require('../models/Job');
 
+const ALLOWED_FIELDS = ['title', 'description', 'category', 'location', 'salaryRange', 'jobType', 'isActive'];
+
+const pickAllowed = (body = {}) =>
+  Object.fromEntries(
+    Object.entries(body).filter(([key]) => ALLOWED_FIELDS.includes(key))
+  );
+
 const createJob = async (req, res) => {
   try {
-    const job = await Job.create({ ...req.body, postedBy: req.user._id });
+    const job = await Job.create({ ...pickAllowed(req.body), postedBy: req.user._id });
     res.status(201).json(job);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -42,7 +49,7 @@ const updateJob = async (req, res) => {
     if (job.postedBy.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Not authorized to edit this job' });
     }
-    Object.assign(job, req.body);
+    Object.assign(job, pickAllowed(req.body));
     await job.save();
     res.json(job);
   } catch (error) {
