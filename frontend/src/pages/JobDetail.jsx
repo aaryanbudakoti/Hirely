@@ -11,6 +11,7 @@ function JobDetail() {
   const [resumeFile, setResumeFile] = useState(null);
   const [applyStatus, setApplyStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [existing, setExisting] = useState(null);
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -25,6 +26,18 @@ function JobDetail() {
     };
     fetchJob();
   }, [id]);
+
+  useEffect(() => {
+    setExisting(null);
+    setApplyStatus('');
+    if (user?.role !== 'candidate') return;
+
+    api.get('/applications/my')
+      .then((res) => {
+        setExisting(res.data.find((app) => app.job?._id === id) || null);
+      })
+      .catch((error) => console.error('Failed to check application:', error));
+  }, [id, user]);
 
   const handleApply = async (e) => {
     e.preventDefault();
@@ -98,46 +111,50 @@ function JobDetail() {
       {user && user.role === 'candidate' && (
         <div className="card">
           <h3 style={{ fontSize: '16px', marginBottom: '16px' }}>Apply for this role</h3>
-          {applyStatus === 'success' ? (
+          {existing ? (
+            <div className="badge badge-primary" style={{ fontSize: '14px', padding: '10px 16px' }}>
+              You've already applied. Status: {existing.status}
+            </div>
+          ) : applyStatus === 'success' ? (
             <div className="badge badge-accent" style={{ fontSize: '14px', padding: '10px 16px' }}>
               Application submitted successfully
             </div>
           ) : (
             <form onSubmit={handleApply}>
               <label
-  htmlFor="resume-upload"
-  style={{
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    border: '1.5px dashed var(--border)',
-    borderRadius: 'var(--radius-md)',
-    padding: '14px 16px',
-    cursor: 'pointer',
-    marginBottom: '16px',
-    background: 'var(--bg-soft)',
-    transition: 'border-color 0.18s ease',
-  }}
->
-  <span style={{
-    width: '32px', height: '32px', borderRadius: '8px',
-    background: 'var(--primary-light)', color: 'var(--primary-dark)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: '16px', flexShrink: 0,
-  }}>
-    📄
-  </span>
-  <span style={{ fontSize: '14px', color: resumeFile ? 'var(--text)' : 'var(--text-muted)' }}>
-    {resumeFile ? resumeFile.name : 'Click to upload resume (PDF, DOC, DOCX)'}
-  </span>
-  <input
-    id="resume-upload"
-    type="file"
-    accept=".pdf,.doc,.docx"
-    onChange={(e) => setResumeFile(e.target.files[0])}
-    style={{ display: 'none' }}
-  />
-      </label>
+                htmlFor="resume-upload"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  border: '1.5px dashed var(--border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '14px 16px',
+                  cursor: 'pointer',
+                  marginBottom: '16px',
+                  background: 'var(--bg-soft)',
+                  transition: 'border-color 0.18s ease',
+                }}
+              >
+                <span style={{
+                  width: '32px', height: '32px', borderRadius: '8px',
+                  background: 'var(--primary-light)', color: 'var(--primary-dark)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: '16px', flexShrink: 0,
+                }}>
+                  📄
+                </span>
+                <span style={{ fontSize: '14px', color: resumeFile ? 'var(--text)' : 'var(--text-muted)' }}>
+                  {resumeFile ? resumeFile.name : 'Click to upload resume (PDF, DOC, DOCX)'}
+                </span>
+                <input
+                  id="resume-upload"
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={(e) => setResumeFile(e.target.files[0])}
+                  style={{ display: 'none' }}
+                />
+              </label>
               <button type="submit" disabled={submitting} className="btn btn-accent">
                 {submitting ? 'Submitting...' : 'Apply Now'}
               </button>
