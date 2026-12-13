@@ -38,9 +38,11 @@ const applyToJob = async (req, res) => {
         res.status(404).json({ message: 'Resume file not found' });
       }
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Could not fetch resume' });
+   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'You already applied to this job' });
+    }
+    res.status(500).json({ message: error.message });
   }
 };
 
