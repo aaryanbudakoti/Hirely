@@ -19,33 +19,6 @@ const applyToJob = async (req, res) => {
       return res.status(400).json({ message: 'You already applied to this job' });
     }
 
-    const getResume = async (req, res) => {
-  try {
-    const application = await Application.findById(req.params.id).populate('job');
-    if (!application) return res.status(404).json({ message: 'Application not found' });
-
-    const userId = req.user._id.toString();
-    const isOwner = application.candidate.toString() === userId;
-    const isPoster = application.job?.postedBy.toString() === userId;
-
-    if (!isOwner && !isPoster) {
-      return res.status(403).json({ message: 'Not authorized' });
-    }
-
-    const filePath = path.join(__dirname, '..', application.resumeUrl);
-    res.download(filePath, (err) => {
-      if (err && !res.headersSent) {
-        res.status(404).json({ message: 'Resume file not found' });
-      }
-    });
-   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(400).json({ message: 'You already applied to this job' });
-    }
-    res.status(500).json({ message: error.message });
-  }
-};
-
     const resumeUrl = `/uploads/resumes/${req.file.filename}`;
 
     const application = await Application.create({
@@ -56,6 +29,9 @@ const applyToJob = async (req, res) => {
 
     res.status(201).json(application);
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'You already applied to this job' });
+    }
     res.status(500).json({ message: error.message });
   }
 };
