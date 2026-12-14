@@ -10,7 +10,7 @@ import Register from './pages/Register';
 import EmployerDashboard from './pages/EmployerDashboard';
 import CandidateDashboard from './pages/CandidateDashboard';
 import ViewApplicants from './pages/ViewApplicants';
-
+import Profile from './pages/Profile';
 function App() {
   return (
     <>
@@ -46,6 +46,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/candidate/profile"
+  element={
+    <ProtectedRoute allowedRole="candidate">
+      <Profile />
+    </ProtectedRoute>
+  }
+/>
       </Routes>
       <Footer />
     </>

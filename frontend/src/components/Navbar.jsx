@@ -37,6 +37,9 @@ function Navbar() {
               <Link to={user.role === 'employer' ? '/employer/dashboard' : '/candidate/dashboard'} style={linkStyle(user.role === 'employer' ? '/employer/dashboard' : '/candidate/dashboard')}>
                 Dashboard
               </Link>
+              {user.role === 'candidate' && (
+  <Link to="/candidate/profile" onClick={() => setMenuOpen(false)} style={linkStyle('/candidate/profile')}>Profile</Link>
+)}
               <button onClick={handleLogout} className="btn btn-outline-inverse btn-sm">Log out</button>
             </>
           ) : (
@@ -77,6 +80,9 @@ function Navbar() {
               <Link to={user.role === 'employer' ? '/employer/dashboard' : '/candidate/dashboard'} onClick={() => setMenuOpen(false)} style={{ ...linkStyle('/dashboard'), padding: '10px 0' }}>
                 Dashboard
               </Link>
+              {user.role === 'candidate' && (
+  <Link to="/candidate/profile" onClick={() => setMenuOpen(false)} style={linkStyle('/candidate/profile')}>Profile</Link>
+)}
               <button onClick={handleLogout} className="btn btn-outline btn-sm" style={{ marginTop: '8px', width: '100%' }}>Log out</button>
             </>
           ) : (
