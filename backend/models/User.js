@@ -31,11 +31,30 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
-    resumeUrl: {
-      type: String,
+    studentProfile: {
+      rollNumber: { type: String, trim: true },
+      phone: { type: String, match: [/^\d{10}$/, 'Phone must be 10 digits'] },
+      branch: { type: String, enum: ['CSE', 'IT', 'ECE', 'EE', 'ME', 'CE'] },
+      batch: { type: Number, min: 2000, max: 2100 },
+      cgpa: { type: Number, min: 0, max: 10 },
+      tenthPercent: { type: Number, min: 0, max: 100 },
+      twelfthPercent: { type: Number, min: 0, max: 100 },
+      activeBacklogs: { type: Number, min: 0 },
+      skills: [String],
+      linkedin: String,
+      github: String,
+      photoPublicId: String,
+      photoFormat: String,
+      verified: { type: Boolean, default: false },
     },
   },
   { timestamps: true }
+);
+
+// Two students can't share a roll number
+userSchema.index(
+  { 'studentProfile.rollNumber': 1 },
+  { unique: true, partialFilterExpression: { 'studentProfile.rollNumber': { $type: 'string' } } }
 );
 
 // Hash password before saving — but only if it changed
