@@ -36,7 +36,7 @@ function ViewApplicants() {
     const url = URL.createObjectURL(res.data);
     const link = document.createElement('a');
     link.href = url;
-    link.download = app.resumeUrl.split('/').pop();
+    link.download = app.resumeName;
     link.click();
     URL.revokeObjectURL(url);
   } catch (error) {

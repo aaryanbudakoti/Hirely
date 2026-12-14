@@ -12,16 +12,20 @@ const applicationSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
-    resumeUrl: {
+    resumePublicId: {
       type: String,
       required: true,
+      },
+      resumeName: {
+        type: String,
+        required: true,
+      },
+      status: {
+        type: String,
+        enum: ['pending', 'reviewed', 'accepted', 'rejected'],
+        default: 'pending',
+      },
     },
-    status: {
-      type: String,
-      enum: ['pending', 'reviewed', 'accepted', 'rejected'],
-      default: 'pending',
-    },
-  },
   { timestamps: true }
 );
 applicationSchema.index({ job: 1, candidate: 1 }, { unique: true });

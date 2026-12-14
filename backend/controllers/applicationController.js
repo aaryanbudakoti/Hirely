@@ -1,6 +1,18 @@
+const path = require('path');
+const crypto = require('crypto');
 const Application = require('../models/Application');
 const Job = require('../models/Job');
-const path = require('path');
+const cloudinary = require('../config/cloudinary');
+
+const uploadToCloudinary = (buffer, publicId) =>
+  new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        { resource_type: 'raw', type: 'authenticated', public_id: publicId },
+        (error, result) => (error ? reject(error) : resolve(result))
+      )
+      .end(buffer);
+  });
 
 const applyToJob = async (req, res) => {
   try {
@@ -19,20 +31,32 @@ const applyToJob = async (req, res) => {
       return res.status(400).json({ message: 'You already applied to this job' });
     }
 
-    const resumeUrl = `/uploads/resumes/${req.file.filename}`;
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const publicId = `hirely/resumes/${crypto.randomUUID()}${ext}`;
+    const uploaded = await uploadToCloudinary(req.file.buffer, publicId);
 
-    const application = await Application.create({
-      job: req.params.jobId,
-      candidate: req.user._id,
-      resumeUrl,
-    });
-
-    res.status(201).json(application);
+    try {
+      const application = await Application.create({
+        job: req.params.jobId,
+        candidate: req.user._id,
+        resumePublicId: uploaded.public_id,
+        resumeName: req.file.originalname,
+      });
+      res.status(201).json(application);
+    } catch (error) {
+      // don't leave an orphan file if the database write fails
+      await cloudinary.uploader.destroy(uploaded.public_id, {
+        resource_type: 'raw',
+        type: 'authenticated',
+      });
+      throw error;
+    }
   } catch (error) {
     if (error.code === 11000) {
       return res.status(400).json({ message: 'You already applied to this job' });
     }
-    res.status(500).json({ message: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Could not submit application' });
   }
 };
 
@@ -76,6 +100,7 @@ const updateApplicationStatus = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 const getResume = async (req, res) => {
   try {
     const application = await Application.findById(req.params.id).populate('job');
@@ -89,16 +114,26 @@ const getResume = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
-    const filePath = path.join(__dirname, '..', application.resumeUrl);
-    res.download(filePath, (err) => {
-      if (err && !res.headersSent) {
-        res.status(404).json({ message: 'Resume file not found' });
-      }
+    const url = cloudinary.url(application.resumePublicId, {
+      resource_type: 'raw',
+      type: 'authenticated',
+      sign_url: true,
     });
+    const file = await fetch(url);
+    if (!file.ok) return res.status(404).json({ message: 'Resume file not found' });
+
+    res.attachment(application.resumeName);
+    res.send(Buffer.from(await file.arrayBuffer()));
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Could not fetch resume' });
   }
 };
 
-module.exports = { applyToJob, getMyApplications, getApplicationsForJob, updateApplicationStatus , getResume };
+module.exports = {
+  applyToJob,
+  getMyApplications,
+  getApplicationsForJob,
+  updateApplicationStatus,
+  getResume,
+};
