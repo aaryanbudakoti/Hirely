@@ -2,7 +2,7 @@
  
 Hirely is a full-stack MERN job board where employers can post and manage job listings, and candidates can browse roles, upload resumes, and track their applications — all with role-based authentication and a clean, responsive UI.
  
-Built as part of an internship project, with a focus on production-style architecture: MVC backend structure, JWT-based auth, file uploads via Multer, and a component-driven React frontend.
+With a focus on production-style architecture: MVC backend structure, JWT-based auth, file uploads via Multer, and a component-driven React frontend.
  
 ---
  
@@ -152,6 +152,6 @@ A few things intentionally left out of scope to meet the project timeline — no
  
 ## Author
  
-Built by Aaryan Budakoti as part of an internship certification project.
+Built by Aaryan Budakoti 
  <img width="1901" height="870" alt="Screenshot 2026-08-04 170451" src="https://github.com/user-attachments/assets/939e9358-8f5f-43fc-8d31-3472d5e7e397" />
 
