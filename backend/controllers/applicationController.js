@@ -2,6 +2,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Application = require('../models/Application');
 const Job = require('../models/Job');
+
 const cloudinary = require('../config/cloudinary');
 
 const uploadToCloudinary = (buffer, publicId) =>
