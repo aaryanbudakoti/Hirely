@@ -15,6 +15,8 @@ const uploadToCloudinary = (buffer, publicId) =>
       .end(buffer);
   });
 
+
+// apply to a job with resume upload
 const applyToJob = async (req, res) => {
   try {
     const job = await Job.findById(req.params.jobId);
@@ -35,6 +37,7 @@ const applyToJob = async (req, res) => {
     const ext = path.extname(req.file.originalname).toLowerCase();
     const publicId = `hirely/resumes/${crypto.randomUUID()}${ext}`;
     const uploaded = await uploadToCloudinary(req.file.buffer, publicId);
+
 
     try {
       const application = await Application.create({
@@ -61,6 +64,7 @@ const applyToJob = async (req, res) => {
   }
 };
 
+//  get all applications for the logged-in candidate
 const getMyApplications = async (req, res) => {
   try {
     const applications = await Application.find({ candidate: req.user._id }).populate('job');
