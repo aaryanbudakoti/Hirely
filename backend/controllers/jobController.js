@@ -1,6 +1,6 @@
 const Job = require('../models/Job');
 
-const ALLOWED_FIELDS = ['title', 'description', 'category', 'location', 'salaryRange', 'jobType', 'isActive'];
+const ALLOWED_FIELDS = ['title', 'eligibility', 'description', 'category', 'location', 'salaryRange', 'jobType', 'isActive'];
 
 const pickAllowed = (body = {}) =>
   Object.fromEntries(

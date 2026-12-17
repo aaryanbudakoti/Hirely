@@ -2,14 +2,19 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 
+const BRANCHES = ['CSE', 'IT', 'ECE', 'EE', 'ME', 'CE'];
+
+const EMPTY_FORM = {
+  title: '', description: '', category: '', location: '',
+  salaryRange: '', jobType: 'full-time',
+  minCgpa: '', maxBacklogs: '', branches: [],
+};
+
 function EmployerDashboard() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '', description: '', category: '', location: '',
-    salaryRange: '', jobType: 'full-time',
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [posting, setPosting] = useState(false);
 
   const fetchMyJobs = async () => {
@@ -31,16 +36,32 @@ function EmployerDashboard() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const toggleBranch = (branch) => {
+    const branches = formData.branches.includes(branch)
+      ? formData.branches.filter((b) => b !== branch)
+      : [...formData.branches, branch];
+    setFormData({ ...formData, branches });
+  };
+
   const handlePostJob = async (e) => {
     e.preventDefault();
     setPosting(true);
     try {
-      await api.post('/jobs', formData);
-      setFormData({ title: '', description: '', category: '', location: '', salaryRange: '', jobType: 'full-time' });
+      const { minCgpa, maxBacklogs, branches, ...job } = formData;
+      await api.post('/jobs', {
+        ...job,
+        eligibility: {
+          minCgpa: minCgpa === '' ? 0 : Number(minCgpa),
+          maxBacklogs: maxBacklogs === '' ? undefined : Number(maxBacklogs),
+          branches,
+        },
+      });
+      setFormData(EMPTY_FORM);
       setShowForm(false);
       fetchMyJobs();
     } catch (error) {
       console.error('Failed to post job:', error);
+      alert(error.response?.data?.message || 'Could not post the drive');
     } finally {
       setPosting(false);
     }
@@ -103,6 +124,21 @@ function EmployerDashboard() {
             <option value="remote">Remote</option>
             <option value="internship">Internship</option>
           </select>
+
+          <label className="field-label">Minimum CGPA (optional)</label>
+          <input type="number" name="minCgpa" className="input" min="0" max="10" step="0.01" placeholder="e.g. 7" value={formData.minCgpa} onChange={handleChange} />
+
+          <label className="field-label">Maximum active backlogs (optional)</label>
+          <input type="number" name="maxBacklogs" className="input" min="0" step="1" placeholder="e.g. 0" value={formData.maxBacklogs} onChange={handleChange} />
+
+          <label className="field-label">Eligible branches (none selected = all)</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+            {BRANCHES.map((branch) => (
+              <label key={branch}>
+                <input type="checkbox" checked={formData.branches.includes(branch)} onChange={() => toggleBranch(branch)} /> {branch}
+              </label>
+            ))}
+          </div>
 
           <button type="submit" disabled={posting} className="btn btn-primary" style={{ width: '100%', marginTop: '4px' }}>
             {posting ? 'Posting...' : 'Post job'}

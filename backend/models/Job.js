@@ -7,6 +7,11 @@ const jobSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    eligibility: {
+  minCgpa: { type: Number, min: 0, max: 10, default: 0 },
+  branches: [String],   // empty = all branches
+  maxBacklogs: { type: Number, min: 0 },
+},
     description: {
       type: String,
       required: true,

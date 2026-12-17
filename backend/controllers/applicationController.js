@@ -21,9 +21,19 @@ const applyToJob = async (req, res) => {
   try {
     const job = await Job.findById(req.params.jobId);
     if (!job) return res.status(404).json({ message: 'Job not found' });
+    if (!job.isActive) return res.status(400).json({ message: 'This drive is closed' });
 
-    if (!req.file) {
-      return res.status(400).json({ message: 'Resume file is required' });
+const { minCgpa = 0, branches = [], maxBacklogs } = job.eligibility || {};
+const p = req.user.studentProfile || {};
+
+  if (minCgpa > 0 && !(p.cgpa >= minCgpa))
+    return res.status(403).json({ message: `Minimum CGPA required is ${minCgpa}` });
+  if (branches.length && !branches.includes(p.branch))
+    return res.status(403).json({ message: 'Your branch is not eligible' });
+  if (maxBacklogs != null && !(p.activeBacklogs <= maxBacklogs))
+    return res.status(403).json({ message: 'You do not meet the backlog criteria' });
+      if (!req.file) {
+        return res.status(400).json({ message: 'Resume file is required' });
     }
 
     const existingApplication = await Application.findOne({
